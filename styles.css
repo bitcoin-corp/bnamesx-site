@@ -136,3 +136,12 @@ footer a { color: var(--mute); text-decoration: none; } footer a:hover { color: 
 .sale-price { font-size: .84rem; color: var(--mute); }
 @media (max-width: 900px) { .tiers { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .find { flex-direction: column; } .find .btn { width: 100%; } }
+
+/* buy on site + your names (phase 2) */
+.res-status { margin: 12px 0 0; font-size: .92rem; color: var(--mute); min-height: 1.3em; }
+.res-status.err { color: #f2a08f; }
+button.btn[disabled] { opacity: .7; cursor: progress; }
+.mine-list { margin-top: 22px; }
+#mine .ctas { margin-top: 22px; }
+
+button.btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
