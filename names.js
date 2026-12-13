@@ -24,6 +24,8 @@
     { min: 1, usd: 500, label: '1–2 characters' },
   ];
   const OFFER_EMAIL = 'support@bwalletx.com';
+  // Buying on this site (phase 2). Off until a real purchase has gone through end to end; ?buy=1 turns it on to test.
+  const BUY_ON_SITE = new URLSearchParams(location.search).get('buy') === '1';
 
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => {
@@ -88,7 +90,7 @@
     return rows
       .map((r) => {
         const l = (r && r.data && r.data.ordlock) || {};
-        return { name: clean(l.name), price: Number(l.price), type: l.content_type };
+        return { name: clean(l.name), price: Number(l.price), type: l.content_type, outpoint: r && r.outpoint };
       })
       .filter((l) => l.name && l.price > 0 && (!l.type || l.type === 'application/op-ns'));
   };
@@ -103,7 +105,7 @@
     if (isPremium(name)) return { status: 'premium', name, registered };
     if (!registered) return { status: 'free', name, tier: tierFor(name) };
     const exact = (await listingsFor(name)).filter((l) => l.name === name).sort((a, b) => a.price - b.price)[0];
-    return exact ? { status: 'listed', name, price: exact.price } : { status: 'taken', name };
+    return exact ? { status: 'listed', name, price: exact.price, outpoint: exact.outpoint } : { status: 'taken', name };
   };
 
   const suggestionsFor = (n) => {
@@ -152,10 +154,24 @@
     if (r.status === 'listed') {
       const c = card('listed');
       head(c, r.name, 'For sale', 'gold');
-      c.append(el('p', 'res-price', priceText(r.price)), el('p', 'res-line', 'Listed on the open market. You pay the seller directly, on chain.'));
+      c.append(
+        el('p', 'res-price', priceText(r.price)),
+        el('p', 'res-line', 'Listed on the open market. You pay the seller directly, on chain, and approve it in your wallet.'),
+      );
       const a = el('div', 'ctas');
-      a.append(link('btn gold', walletUrl(r.name), 'Buy in bWalletX'), link('btn ghost', 'https://bwalletx.com/get?from=bnamesx', 'Get bWalletX'));
-      c.append(a);
+      if (BUY_ON_SITE && r.outpoint) {
+        const b = el('button', 'btn gold', 'Buy now');
+        b.type = 'button';
+        const st = el('p', 'res-status');
+        st.setAttribute('aria-live', 'polite');
+        b.addEventListener('pointerenter', () => loadBuy().catch(() => undefined), { once: true });
+        b.addEventListener('click', () => buyFlow(r, c, b, st));
+        a.append(b, link('btn ghost', walletUrl(r.name), 'Buy in bWalletX'));
+        c.append(a, st);
+      } else {
+        a.append(link('btn gold', walletUrl(r.name), 'Buy in bWalletX'), link('btn ghost', 'https://bwalletx.com/get?from=bnamesx', 'Get bWalletX'));
+        c.append(a);
+      }
       out.append(c);
       return;
     }
@@ -239,6 +255,119 @@
     }
   });
 
+  // ---------- buy on this site (phase 2) ----------
+  // The buy module (/vendor/names-buy.js, built from /buy) checks the listing exactly as bWalletX's Name Store does,
+  // then hands the purchase to the connected wallet, which shows its own sheet. It loads only when Buy is near.
+  let buyLoading = null;
+  const loadBuy = () =>
+    window.bNamesBuy
+      ? Promise.resolve(window.bNamesBuy)
+      : (buyLoading ??= new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = '/vendor/names-buy.js?v=2';
+          s.onload = () => (window.bNamesBuy ? res(window.bNamesBuy) : rej(new Error('load')));
+          s.onerror = () => {
+            buyLoading = null;
+            rej(new Error('load'));
+          };
+          document.head.append(s);
+        }));
+
+  const STEP_TEXT = { checking: 'Checking the listing…', approve: 'Approve the purchase in bWalletX…' };
+  const cancelled = (e) => /cancel|denied|deny|reject|declin|user/i.test(String((e && e.message) || ''));
+
+  const buyFlow = async (r, c, b, st) => {
+    b.disabled = true;
+    b.textContent = 'Opening your wallet…';
+    st.className = 'res-status';
+    st.textContent = '';
+    try {
+      const [B, wallet] = await Promise.all([loadBuy(), window.bwxGetWallet ? window.bwxGetWallet() : null]);
+      if (!wallet) {
+        st.textContent = 'Connect bWalletX to buy here, or buy it in bWalletX.';
+        return;
+      }
+      b.textContent = 'Buying…';
+      const txid = await B.buyName(wallet, r.outpoint, r.name, r.price, (s) => {
+        if (STEP_TEXT[s]) st.textContent = STEP_TEXT[s];
+      });
+      c.replaceChildren();
+      c.className = 'res free';
+      head(c, r.name, 'Yours', 'live');
+      c.append(el('p', 'res-line', `bWalletX now holds ${r.name}. It can take a minute to show in your Names.`));
+      const a = el('div', 'ctas');
+      a.append(
+        link('btn gold', 'https://web.bwalletx.com/names', 'Open your Names'),
+        link('btn ghost', `https://whatsonchain.com/tx/${encodeURIComponent(txid)}`, 'See the transaction'),
+      );
+      c.append(a);
+      return;
+    } catch (e) {
+      st.className = 'res-status err';
+      if (e && e.message === 'load') st.textContent = 'Couldn’t load the buy step. Check your connection and try again.';
+      else if (e && e.fromWallet && cancelled(e)) st.textContent = 'Cancelled in bWalletX. Nothing was spent.';
+      else st.textContent = String((e && e.message) || 'The purchase didn’t go through. Nothing was spent.');
+    } finally {
+      if (b.isConnected) {
+        b.disabled = false;
+        b.textContent = 'Buy now';
+      }
+    }
+  };
+
+  // ---------- your names (connected wallet) ----------
+  const mine = $('#mine');
+  const mineList = $('#mine-list');
+  const mineBtn = $('#mine-btn');
+  const showMine = (on) => {
+    if (mine) mine.hidden = !on;
+    if (!on && mineList) mineList.replaceChildren();
+  };
+  if (mine && mineBtn && mineList) {
+    // Asking the wallet for its names can raise a permission sheet, so it waits for a click.
+    mineBtn.addEventListener('click', async () => {
+      const w = window.bwxWallet || (window.bwxGetWallet && (await window.bwxGetWallet()));
+      if (!w) return;
+      mineBtn.disabled = true;
+      mineList.replaceChildren(el('p', 'res-wait', 'Asking bWalletX…'));
+      try {
+        const r = await w.listOutputs({ basket: 'opns', includeTags: true, includeCustomInstructions: true, limit: 1000 });
+        const names = new Map();
+        for (const o of (r && r.outputs) || []) {
+          let n = ((o.tags || []).find((t) => t.startsWith('name:')) || '').slice(5);
+          if (!n && o.customInstructions) {
+            try {
+              n = JSON.parse(o.customInstructions).name || '';
+            } catch {}
+          }
+          n = clean(n);
+          if (!NAME_RE.test(n)) continue;
+          names.set(n, names.get(n) || (o.tags || []).some((t) => t.startsWith('ordlock')));
+        }
+        mineList.replaceChildren();
+        if (!names.size) {
+          mineList.append(el('p', 'res-wait', 'No names in this wallet yet. Search for one above.'));
+          return;
+        }
+        const wrap = el('div', 'chips');
+        for (const [n, listed] of [...names].sort((x, y) => x[0].localeCompare(y[0]))) {
+          const chip = link('chip', 'https://web.bwalletx.com/names', listed ? `${n} · for sale` : n);
+          wrap.append(chip);
+        }
+        mineList.append(el('p', 'sugg-h', `${names.size} name${names.size === 1 ? '' : 's'}`), wrap);
+      } catch (e) {
+        mineList.replaceChildren(
+          el('p', 'res-wait', cancelled(e) ? 'Cancelled in bWalletX.' : 'bWalletX didn’t share your names. Open them in bWalletX instead.'),
+        );
+      } finally {
+        mineBtn.disabled = false;
+      }
+    });
+    document.addEventListener('bwalletx:connected', () => showMine(true));
+    document.addEventListener('bwalletx:disconnected', () => showMine(false));
+    if (window.bwxWallet) showMine(true);
+  }
+
   // ---------- recently listed ----------
   const rail = $('#forsale');
   if (rail) {
@@ -249,7 +378,12 @@
         if (!items.length) throw new Error('none');
         rail.replaceChildren();
         for (const l of items) {
-          const a = link('sale', walletUrl(l.name));
+          const a = link('sale', `/?q=${encodeURIComponent(l.name)}#find`);
+          a.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            search(l.name);
+            $('#find').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
           a.append(el('span', 'sale-name', l.name), el('span', 'sale-price', priceText(l.price)));
           rail.append(a);
         }

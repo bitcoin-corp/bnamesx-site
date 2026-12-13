@@ -1,0 +1,25 @@
+{
+  "name": "bnamesx-buy",
+  "private": true,
+  "type": "module",
+  "description": "Builds /vendor/names-buy.js: buying a listed OpNS name from bnamesx.com through the connected BRC-100 wallet.",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=iife --global-name=bNamesBuy --platform=browser --target=es2020 --minify --legal-comments=none --external:fs --external:path --external:crypto --external:node:* --outfile=../vendor/names-buy.js"
+  },
+  "dependencies": {
+    "@1sat/actions": "0.0.234",
+    "@1sat/client": "0.0.63",
+    "@1sat/templates": "0.0.43",
+    "@1sat/types": "0.0.52",
+    "@bsv/sdk": "^2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

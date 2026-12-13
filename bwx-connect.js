@@ -59,6 +59,7 @@
         wallet = f.wallet;
       }
       const { publicKey } = await wallet.getPublicKey({ identityKey: true });
+      window.bwxWallet = wallet;
       key = publicKey; handle = null; set(key);
       lookup(key);
       document.dispatchEvent(new CustomEvent('bwalletx:connected', { detail: { identityKey: key } }));
@@ -74,9 +75,16 @@
     try { C.clearPairing && C.clearPairing(); } catch {}
     // Tell the bWalletX extension this site disconnected, so it stops wearing the site's theme.
     try { window.postMessage({ type: 'bwallet:disconnect' }, location.origin); } catch {}
+    window.bwxWallet = null;
     key = null; handle = null; set(null); draw();
     document.dispatchEvent(new CustomEvent('bwalletx:disconnected'));
   }
+  // For the page's own scripts (names.js buy): the connected wallet, connecting first on a click if needed.
+  window.bwxGetWallet = async () => {
+    if (window.bwxWallet) return window.bwxWallet;
+    await connect(true);
+    return window.bwxWallet || null;
+  };
 
   draw();
   if (get()) connect(false);
