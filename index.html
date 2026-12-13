@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>bNamesX: your name, on chain</title>
     <link rel="canonical" href="https://bnamesx.com/" />
-    <meta name="description" content="bNamesX: find, claim and verify names on Bitcoin. Short on-chain names for people, and verified names for businesses, tied to a bWalletX identity key." />
+    <meta name="description" content="bNamesX: search names on Bitcoin, see the price, and claim or buy them in bWalletX. Short OpNS names held in your own wallet, tied to your identity key." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bnamesx.com/" />
     <meta property="og:site_name" content="bNamesX" />
@@ -17,7 +17,6 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bWalletX" />
     <meta name="twitter:image" content="https://bnamesx.com/og-bnamesx-v1.png" />
-    <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0b0a09" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
@@ -26,23 +25,25 @@
     <div class="wrap">
       <nav aria-label="Main">
         <a class="brand" href="/" aria-label="bNamesX home"><svg viewBox="23 8 74 100" aria-hidden="true"><mask id="hb"><rect width="140" height="140" fill="#fff"/><circle cx="60" cy="72" r="15" fill="#000"/></mask><g fill="#F5B800" mask="url(#hb)"><polygon points="45,12 45,72 27,72 27,30"/><circle cx="60" cy="72" r="33"/></g></svg><span>bNames<i class="x">X</i></span></a>
-        <div class="links"><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#business">Businesses</a><a href="#status">Status</a></div>
+        <div class="links"><a href="#find">Find a name</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#status">Status</a></div>
         <span data-bwx-connect></span>
       </nav>
     </div>
 
     <main>
       <div class="wrap">
-        <header class="hero">
+        <header class="hero" id="find">
           <div>
             <p class="eyebrow">bNamesX · names for bWalletX</p>
             <h1>Your name,<br /><span>on chain.</span></h1>
             <p class="lede">One short name that points to you: to pay you, message you and prove it's really you. Owned by your wallet, not rented from a website.</p>
-            <div class="ctas">
-              <a class="btn gold" href="https://web.bwalletx.com/m/ask-b?ask=I%20want%20to%20claim%20a%20name%20on%20bNamesX">Ask b for a name</a>
-              <a class="btn ghost" href="https://bwalletx.com/get?from=bnamesx">Get bWalletX</a>
-            </div>
-            <p class="note">bNamesX is a holding page for now. Lookup and claiming here are coming; b can take a name order in your wallet today.</p>
+            <form id="find-form" class="find" role="search" action="/" method="get" autocomplete="off">
+              <label class="sr" for="q">Search for a name</label>
+              <input id="q" name="q" type="text" inputmode="text" spellcheck="false" autocapitalize="none" maxlength="64" placeholder="yourname" required />
+              <button class="btn gold" type="submit">Search</button>
+            </form>
+            <div id="result" class="result" aria-live="polite"></div>
+            <p class="note">Names live on OpNS, the open name standard on Bitcoin. You claim or buy them in bWalletX, which holds them for you.</p>
           </div>
           <div>
             <div class="thread" aria-hidden="true">
@@ -52,10 +53,35 @@
               <div class="msg out">Owner key matches. Signed and public.</div>
               <div class="safety">Name log · bound to identity key · 03a1…9f2c</div>
             </div>
-            <p class="illus">Illustration of the planned design.</p>
+            <p class="illus">Illustration.</p>
           </div>
         </header>
       </div>
+
+
+      <section class="band" id="prices" aria-labelledby="ph">
+        <div class="wrap">
+          <p class="eyebrow">Prices</p>
+          <h2 id="ph">One price list for everyone.</h2>
+          <p class="sub">A free name costs the same for everyone, set by its length and paid once. There's no yearly renewal. Prices are in dollars and paid in BSV at the day's rate. Names on our reserved list take offers.</p>
+          <div class="tiers">
+            <div data-tier-usd="10"><b>5+ characters</b><strong>$10</strong><span class="bsv"></span></div>
+            <div data-tier-usd="50"><b>4 characters</b><strong>$50</strong><span class="bsv"></span></div>
+            <div data-tier-usd="100"><b>3 characters</b><strong>$100</strong><span class="bsv"></span></div>
+            <div data-tier-usd="500"><b>1–2 characters</b><strong>$500</strong><span class="bsv"></span></div>
+          </div>
+          <p class="sub small">Names someone else has listed sell at the seller's price, paid to them directly on chain. The same prices apply in the Name Store inside bWalletX.</p>
+        </div>
+      </section>
+
+      <section class="band" id="market" aria-labelledby="mh">
+        <div class="wrap">
+          <p class="eyebrow">On the market</p>
+          <h2 id="mh">Recently listed names.</h2>
+          <p class="sub">Names their owners have put up for sale. Tap one to buy it in bWalletX.</p>
+          <div id="forsale" class="forsale"><p class="res-wait">Loading the market…</p></div>
+        </div>
+      </section>
 
       <section class="band" aria-labelledby="what">
         <div class="wrap">
@@ -79,7 +105,7 @@
           <h2 id="howh">Find it, claim it, bind it.</h2>
           <ol class="steps">
             <li><div><h3>Find a name</h3><p>Search for a name and see whether it's free, held, or kept back for a brand or a place.</p></div></li>
-            <li><div><h3>Claim it in bWalletX</h3><p>Pay the listed price and the name arrives in your wallet. No browser mining, no waiting at your desk.</p></div></li>
+            <li><div><h3>Claim or buy it in bWalletX</h3><p>A free name: your wallet makes it on chain and pays the tier price. A listed name: you pay the seller directly. Either way the name lands in your wallet.</p></div></li>
             <li><div><h3>Bind it to your key</h3><p>Your wallet signs a binding from the name to your identity key, and it goes on the public log.</p></div></li>
             <li><div><h3>Use it everywhere</h3><p>Apps look the name up and get your key, to pay you, message you or check a signature.</p></div></li>
           </ol>
@@ -107,8 +133,10 @@
           <ul class="status">
             <li><span class="tag live">Live</span><span class="t">bWalletX, the wallet that holds your names<small>Web, Chrome extension, iPhone and Android.</small></span></li>
             <li><span class="tag live">Live</span><span class="t">Owner-signed name bindings and the public name log</span></li>
-            <li><span class="tag live">Live</span><span class="t">Order a name from b in bWalletX</span></li>
-            <li><span class="tag soon">Coming</span><span class="t">Name search and claiming on bnamesx.com</span></li>
+            <li><span class="tag live">Live</span><span class="t">Name search on bnamesx.com<small>Free, listed, taken or reserved, with the price.</small></span></li>
+            <li><span class="tag live">Live</span><span class="t">Claim or buy a name in bWalletX<small>The Name Store in the web wallet, Chrome extension and Android app.</small></span></li>
+            <li><span class="tag soon">Coming</span><span class="t">Buy straight from bnamesx.com, approved in your wallet</span></li>
+            <li><span class="tag soon">Coming</span><span class="t">Order a name and we deliver it to your wallet</span></li>
             <li><span class="tag soon">Coming</span><span class="t">Business verification by DNS or website file</span></li>
             <li><span class="tag soon">Coming</span><span class="t">Verified badges in bWalletX</span></li>
             <li><span class="tag soon">Coming</span><span class="t">Brand claims for verified owners</span></li>
@@ -119,9 +147,9 @@
       <section class="final" aria-labelledby="fh">
         <div class="wrap">
           <h2 id="fh">Want a name?</h2>
-          <p>Tell b, the agent in your bWalletX, which name you'd like.</p>
+          <p>Search above, or open the Name Store in your bWalletX.</p>
           <div class="ctas">
-            <a class="btn gold" href="https://web.bwalletx.com/m/ask-b?ask=I%20want%20to%20claim%20a%20name%20on%20bNamesX">Ask b for a name</a>
+            <a class="btn gold" href="#find">Find a name</a>
             <a class="btn ghost" href="https://bwalletx.com/get?from=bnamesx">Get bWalletX</a>
           </div>
         </div>
@@ -133,5 +161,6 @@
     </div>
   <script src="https://connect.bwalletx.com/v0.9/connect.js" crossorigin="anonymous"></script>
 <script src="/bwx-connect.js"></script>
+<script src="/names.js"></script>
 </body>
 </html>
