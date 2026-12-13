@@ -46,6 +46,17 @@
       .toLowerCase()
       .replace(/^[@$]+/, '')
       .replace(/@.*$/, '');
+  const sameOutpoint = (a, b) =>
+    !!a && !!b && String(a).replace('_', '.').toLowerCase() === String(b).replace('_', '.').toLowerCase();
+  /** True when the listed coin is the registered name (its origin is the name's registered origin). */
+  const isRealListing = async (l) => {
+    try {
+      const o = await getJson(API.origin + encodeURIComponent(l.name));
+      return !!(o && sameOutpoint(l.origin, o.outpoint));
+    } catch {
+      return false;
+    }
+  };
   const walletUrl = (n) => `https://web.bwalletx.com/names?q=${encodeURIComponent(n)}`;
   const offerUrl = (n) =>
     `mailto:${OFFER_EMAIL}?subject=${encodeURIComponent(`Offer for the name ${n}`)}&body=${encodeURIComponent(
@@ -90,7 +101,7 @@
     return rows
       .map((r) => {
         const l = (r && r.data && r.data.ordlock) || {};
-        return { name: clean(l.name), price: Number(l.price), type: l.content_type, outpoint: r && r.outpoint };
+        return { name: clean(l.name), price: Number(l.price), type: l.content_type, outpoint: r && r.outpoint, origin: l.origin };
       })
       .filter((l) => l.name && l.price > 0 && (!l.type || l.type === 'application/op-ns'));
   };
@@ -104,7 +115,10 @@
     const registered = !!(origin && origin.outpoint);
     if (isPremium(name)) return { status: 'premium', name, registered };
     if (!registered) return { status: 'free', name, tier: tierFor(name) };
-    const exact = (await listingsFor(name)).filter((l) => l.name === name).sort((a, b) => a.price - b.price)[0];
+    // Only a listing of THE registered name counts: many market "op-ns" coins carry a name's text but aren't it.
+    const exact = (await listingsFor(name))
+      .filter((l) => l.name === name && sameOutpoint(l.origin, origin.outpoint))
+      .sort((a, b) => a.price - b.price)[0];
     return exact ? { status: 'listed', name, price: exact.price, outpoint: exact.outpoint } : { status: 'taken', name };
   };
 
@@ -371,11 +385,21 @@
   // ---------- recently listed ----------
   const rail = $('#forsale');
   if (rail) {
-    Promise.all([listingsFor('', 24), rateReady, premiumReady])
-      .then(([rows]) => {
+    Promise.all([listingsFor('', 200), rateReady, premiumReady])
+      .then(async ([rows]) => {
         const seen = new Set();
-        const items = rows.filter((l) => NAME_RE.test(l.name) && !seen.has(l.name) && seen.add(l.name)).slice(0, 12);
-        if (!items.length) throw new Error('none');
+        const cands = rows.filter((l) => NAME_RE.test(l.name) && !seen.has(l.name) && seen.add(l.name));
+        // Show only registered names: check origins a few at a time, stop at 12.
+        const items = [];
+        for (let i = 0; i < cands.length && items.length < 12 && i < 120; i += 8) {
+          const batch = cands.slice(i, i + 8);
+          const ok = await Promise.all(batch.map(isRealListing));
+          batch.forEach((l, k) => ok[k] && items.length < 12 && items.push(l));
+        }
+        if (!items.length) {
+          rail.replaceChildren(el('p', 'res-wait', 'No registered names are listed right now. Search for a name above.'));
+          return;
+        }
         rail.replaceChildren();
         for (const l of items) {
           const a = link('sale', `/?q=${encodeURIComponent(l.name)}#find`);
