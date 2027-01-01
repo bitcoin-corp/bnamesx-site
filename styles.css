@@ -145,3 +145,34 @@ button.btn[disabled] { opacity: .7; cursor: progress; }
 #mine .ctas { margin-top: 22px; }
 
 button.btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Bolder top section (1 Jan 2027) */
+.bh { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.bh-glow { position: absolute; inset: -30% -10% auto; height: 120%; background: radial-gradient(60% 50% at 50% 30%, rgba(245,184,0,.22), transparent 70%), radial-gradient(40% 40% at 80% 70%, rgba(143,217,182,.10), transparent 70%); pointer-events: none; }
+.bh-in { position: relative; padding: 104px 0 80px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.bh-h { font-size: clamp(3rem, 10vw, 7.4rem); line-height: .95; letter-spacing: -.045em; }
+.bh-name { color: var(--gold); white-space: nowrap; }
+.bh-d { color: var(--gold-hi); opacity: .7; }
+.bh-c { display: inline-block; width: .07em; height: .8em; margin-left: .04em; background: var(--gold-hi); vertical-align: -.05em; animation: bhblink 1s steps(1) infinite; }
+@keyframes bhblink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bh-c { animation: none; } }
+.bh-lede { max-width: 46ch; margin: 26px auto 34px; }
+.bh-find { position: relative; width: 100%; max-width: 640px; margin: 0 auto 14px; }
+.bh-find input { height: 64px; font-size: 1.3rem; padding-left: 40px; }
+.bh-find .btn { min-height: 64px; padding: 0 30px; font-size: 1.05rem; }
+.bh-pre { position: absolute; left: 20px; top: 0; height: 64px; display: flex; align-items: center; font: 600 1.3rem var(--mono); color: var(--gold); pointer-events: none; }
+.bh .result { width: 100%; max-width: 640px; text-align: left; }
+.bh-tiers { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.bh-tiers li { border: 1px solid var(--line2); border-radius: 999px; padding: 6px 14px; font-size: .88rem; color: var(--mute); background: rgba(18,17,15,.6); }
+.bh-tiers b { color: var(--fg); margin-right: 4px; }
+.bh-strip { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 32px; align-items: center; width: 100%; max-width: 860px; text-align: left; }
+.bh-card { border: 1px solid var(--line2); border-radius: 24px; background: var(--bg2); padding: 20px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
+.bh-card .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; font-size: 1.05rem; }
+.bh-rows { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: .9rem; }
+.bh-rows span { color: var(--dim); font: 500 .74rem var(--mono); text-transform: uppercase; letter-spacing: .08em; align-self: center; }
+.bh-rows b { font: 500 .92rem var(--mono); overflow-wrap: anywhere; }
+.bh-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.bh-points li { color: var(--mute); font-size: .98rem; }
+.bh-points b { display: block; color: var(--fg); font-size: 1.05rem; }
+@media (max-width: 720px) { .bh-in { padding: 72px 0 56px; } .bh-strip { grid-template-columns: 1fr; margin-top: 40px; } }
+@media (max-width: 560px) { .bh-pre { height: 56px; } .bh-find input { flex: none; width: 100%; height: 56px; font-size: 1.1rem; } .bh-find .btn { min-height: 52px; } .bh-tiers li { font-size: .8rem; padding: 5px 11px; } }

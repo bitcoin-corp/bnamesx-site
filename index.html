@@ -31,32 +31,36 @@
     </div>
 
     <main>
-      <div class="wrap">
-        <header class="hero" id="find">
-          <div>
-            <p class="eyebrow">bNamesX · names for bWalletX</p>
-            <h1>Your name,<br /><span>on chain.</span></h1>
-            <p class="lede">One short name that points to you: to pay you, message you and prove it's really you. Owned by your wallet, not rented from a website.</p>
-            <form id="find-form" class="find" role="search" action="/" method="get" autocomplete="off">
-              <label class="sr" for="q">Search for a name</label>
-              <input id="q" name="q" type="text" inputmode="text" spellcheck="false" autocapitalize="none" maxlength="64" placeholder="yourname" required />
-              <button class="btn gold" type="submit">Search</button>
-            </form>
-            <div id="result" class="result" aria-live="polite"></div>
-            <p class="note">Names live on OpNS, the open name standard on Bitcoin. You claim or buy them in bWalletX, which holds them for you.</p>
-          </div>
-          <div>
-            <div class="thread" aria-hidden="true">
+      <header class="bh" id="find">
+        <div class="bh-glow" aria-hidden="true"></div>
+        <div class="wrap bh-in">
+          <p class="eyebrow">bNamesX · names for bWalletX</p>
+          <h1 class="bh-h">Own <span class="bh-name"><span class="bh-d">$</span><span id="bhword">alice</span><span class="bh-c" aria-hidden="true"></span></span><br />on Bitcoin.</h1>
+          <p class="lede bh-lede">One short name that points to you: to pay you, message you and prove it's really you. Owned by your wallet, not rented from a website. No yearly renewal.</p>
+          <form id="find-form" class="find bh-find" role="search" action="/" method="get" autocomplete="off">
+            <label class="sr" for="q">Search for a name</label>
+            <span class="bh-pre" aria-hidden="true">$</span>
+            <input id="q" name="q" type="text" inputmode="text" spellcheck="false" autocapitalize="none" maxlength="64" placeholder="yourname" required />
+            <button class="btn gold" type="submit">Search</button>
+          </form>
+          <div id="result" class="result" aria-live="polite"></div>
+          <ul class="bh-tiers" aria-label="Prices">
+            <li><b>$10</b> 5+ letters</li><li><b>$50</b> 4 letters</li><li><b>$100</b> 3 letters</li><li><b>$500</b> 1–2 letters</li>
+          </ul>
+          <div class="bh-strip">
+            <div class="bh-card" aria-hidden="true">
               <div class="top"><strong>alice</strong><span class="mode">Verified</span></div>
-              <div class="msg in">Pay: alice@bwalletx.com</div>
-              <div class="msg in">Message: $alice</div>
-              <div class="msg out">Owner key matches. Signed and public.</div>
-              <div class="safety">Name log · bound to identity key · 03a1…9f2c</div>
+              <div class="bh-rows"><span>Pay</span><b>alice@bwalletx.com</b><span>Message</span><b>$alice</b><span>Key</span><b>03a1…9f2c</b></div>
             </div>
-            <p class="illus">Illustration.</p>
+            <ul class="bh-points">
+              <li><b>Yours</b>It sits in your wallet like any other coin.</li>
+              <li><b>Checkable</b>Bound to your identity key, on a public log.</li>
+              <li><b>Open</b>Built on OpNS, so other wallets can read it.</li>
+            </ul>
           </div>
-        </header>
-      </div>
+          <p class="note">The card above is an example. You claim or buy names in bWalletX, which holds them for you.</p>
+        </div>
+      </header>
 
 
       <section class="band" id="prices" aria-labelledby="ph">
@@ -172,6 +176,7 @@
   <script src="https://connect.bwalletx.com/v0.9/connect.js" crossorigin="anonymous"></script>
 <script src="/connect-backup.js"></script>
 <script src="/bwx-connect.js"></script>
-<script src="/names.js"></script>
+<script src="/hero.js" defer></script>
+    <script src="/names.js"></script>
 </body>
 </html>
