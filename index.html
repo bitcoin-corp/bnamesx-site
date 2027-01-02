@@ -17,46 +17,47 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bWalletX" />
     <meta name="twitter:image" content="https://bnamesx.com/og-bnamesx-v1.png" />
-    <meta name="theme-color" content="#0b0a09" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <aside class="strip"><a href="https://bwalletx.com">Part of <b>bWalletX</b> <span aria-hidden="true">&rarr;</span></a></aside>
     <div class="wrap">
       <nav aria-label="Main">
-        <a class="brand" href="/" aria-label="bNamesX home"><svg viewBox="23 8 74 100" aria-hidden="true"><mask id="hb"><rect width="140" height="140" fill="#fff"/><circle cx="60" cy="72" r="15" fill="#000"/></mask><g fill="#F5B800" mask="url(#hb)"><polygon points="45,12 45,72 27,72 27,30"/><circle cx="60" cy="72" r="33"/></g></svg><span>bNames<i class="x">X</i></span></a>
+        <a class="brand" href="/" aria-label="bNamesX home"><svg viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg><span><span class="sr">b</span>Names<i class="x">X</i></span></a>
         <div class="links"><a href="#find">Find a name</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#status">Status</a></div>
         <span data-bwx-connect></span>
       </nav>
     </div>
 
     <main>
-      <div class="wrap">
-        <header class="hero" id="find">
+      <section class="bh" id="find">
+        <svg class="bh-b" viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg>
+        <div class="bh-in">
           <div>
-            <p class="eyebrow">bNamesX · names for bWalletX</p>
-            <h1>Your name,<br /><span>on chain.</span></h1>
-            <p class="lede">One short name that points to you: to pay you, message you and prove it's really you. Owned by your wallet, not rented from a website.</p>
+            <h1 aria-label="bNamesX"><svg viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg><span>NamesX</span></h1>
+            <p class="bh-line">Your name,<br />on chain.</p>
+            <p class="bh-lede">One short name to pay you, message you and prove it's really you. It sits in your wallet, with no yearly rent.</p>
             <form id="find-form" class="find" role="search" action="/" method="get" autocomplete="off">
               <label class="sr" for="q">Search for a name</label>
               <input id="q" name="q" type="text" inputmode="text" spellcheck="false" autocapitalize="none" maxlength="64" placeholder="yourname" required />
-              <button class="btn gold" type="submit">Search</button>
+              <button class="btn" type="submit">Search</button>
             </form>
             <div id="result" class="result" aria-live="polite"></div>
-            <p class="note">Names live on OpNS, the open name standard on Bitcoin. You claim or buy them in bWalletX, which holds them for you.</p>
+            <p class="bh-hint">From $10, paid once. You claim or buy names in <a href="https://bwalletx.com/get?from=bnamesx">bWalletX</a>, which is free.</p>
           </div>
-          <div>
-            <div class="thread" aria-hidden="true">
-              <div class="top"><strong>alice</strong><span class="mode">Verified</span></div>
-              <div class="msg in">Pay: alice@bwalletx.com</div>
-              <div class="msg in">Message: $alice</div>
-              <div class="msg out">Owner key matches. Signed and public.</div>
-              <div class="safety">Name log · bound to identity key · 03a1…9f2c</div>
+          <div class="bh-art"><svg class="bh-s" viewBox="27 12 66 93" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M45 12V42.6A33 33 0 1 1 27 72V30ZM60 57a15 15 0 1 0 0 30a15 15 0 0 0 0-30Z"/></svg>
+            <div class="idc">
+              <p class="idc-top"><span>Name</span><em>Example</em></p>
+              <p class="idc-name">$alice</p>
+              <dl><dt>Pay</dt><dd>alice@bwalletx.com</dd><dt>Message</dt><dd>$alice</dd><dt>Key</dt><dd>03a1…9f2c</dd></dl>
+              <p class="idc-foot">Held in Alice's own wallet</p>
             </div>
-            <p class="illus">Illustration.</p>
           </div>
-        </header>
-      </div>
+        </div>
+      </section>
 
 
       <section class="band" id="prices" aria-labelledby="ph">
